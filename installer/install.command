@@ -88,14 +88,26 @@ if ! curl -s http://localhost:11434/api/tags &>/dev/null; then
 fi
 ok "Ollama is running"
 
-for model in llama3.1 nomic-embed-text; do
-  if ollama list 2>/dev/null | grep -q "^$model"; then
-    ok "Model '$model' already pulled"
-  else
-    info "Pulling model '$model' (this can take a few minutes)…"
-    ollama pull "$model"
-  fi
-done
+muted "Two ways to run Ollama:"
+muted "  ☁️  Cloud (recommended) — free tier, frontier models (Gemma, GLM, Kimi, Qwen3-Coder)."
+muted "  🔒  Local — llama3.1 + nomic-embed-text, ~5 GB on your machine, fully private."
+ask "Pull local models now? (y = local, n = skip and use cloud) [y/N]"
+read -r pull_local
+if [[ "$pull_local" == "y" || "$pull_local" == "Y" ]]; then
+  for model in llama3.1 nomic-embed-text; do
+    if ollama list 2>/dev/null | grep -q "^$model"; then
+      ok "Model '$model' already pulled"
+    else
+      info "Pulling model '$model' (this can take a few minutes)…"
+      ollama pull "$model"
+    fi
+  done
+else
+  muted "Skipping local pull. To use Ollama Cloud:"
+  muted "  1. Sign up at ollama.com and generate an API key"
+  muted "  2. Add OLLAMA_API_KEY to ~/local-brain/.env (Full flavor only)"
+  muted "  3. Or follow: coherencedaddy.com/tutorials/use-ollama-to-enhance-claude"
+fi
 
 banner "Step 3 · Creating your vault"
 

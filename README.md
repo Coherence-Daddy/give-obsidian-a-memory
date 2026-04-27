@@ -35,7 +35,10 @@ The installer brews the dependencies, pulls the local models (`llama3.1`, `nomic
 
 - **Obsidian** — your notes editor, pre-configured with a clean coral-dark theme, color-coded folders, and a starter vault that knows where everything goes.
 - **Claude Desktop** — wired to read your vault via MCP. Ask it anything in plain English.
-- **Ollama** — runs `llama3.1` and `nomic-embed-text` locally so your notes never leave your machine.
+- **Ollama** — your model runner. Two ways to use it:
+  - **☁️ Ollama Cloud (recommended):** free tier, frontier-quality models (`gemma4:31b-cloud`, `glm-5.1:cloud`, `kimi-k2.6:cloud`, `qwen3-coder-next`) running on Ollama's hardware. ~0 local disk. Sign up at [ollama.com](https://ollama.com), grab a free API key, and the brain auto-uses it.
+  - **🔒 Local (privacy fallback):** `llama3.1` + `nomic-embed-text` cached on your machine, ~5 GB. Air-gap-grade — nothing ever leaves the laptop. Pick this if total privacy beats answer quality.
+  - The 🤖 Models button toggles between them on the fly.
 - **A vault template** — `🏠 Home`, `Tools/`, `Projects/`, `_Claude_Ollama_Human/`, and the conventions Claude reads to behave consistently.
 - **The full Local Brain system** *(opt-in during install)* — Qdrant + BGE-M3 semantic search, eight Obsidian sidebar buttons (`📋 Open Dashboard`, `🔍 Ask Brain`, `🔄 Sync Brain`, `📥 Intake`, `📂 Import`, `🤖 Models`, `📐 View Mermaid`, `🎨 View Excalidraw`), seven Claude Code slash commands (`/ask`, `/sync`, `/intake`, `/import`, `/dashboard`, `/status`, `/diagram`), and a FastMCP server so Claude Code can search the brain mid-conversation without you typing a thing.
 

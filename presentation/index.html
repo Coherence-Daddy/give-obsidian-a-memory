@@ -906,38 +906,70 @@ chmod +x install.sh
       </div>
     </section>
 
-    <!-- 09 · Pull models -->
+    <!-- 09 · Pick your model strategy -->
     <section class="slide" data-slide="8">
       <div class="slide-inner">
         <div class="slide-eyebrow">Path B · Step 02</div>
-        <h2>Pull two local models.</h2>
-        <p class="lede">One for chat, one for turning your notes into vectors. Both download once and cache forever.</p>
+        <h2>Pick your model strategy — Cloud (recommended) or Local.</h2>
+        <p class="lede">
+          Same Ollama tooling, two ways to run the actual brains. <strong>Ollama Cloud</strong> runs much higher-quality models on Ollama's hardware (free tier — Gemma, GLM, Kimi, Qwen3-Coder). <strong>Local</strong> keeps everything on your laptop. Most people should start with Cloud and only flip to Local if total privacy matters more than answer quality.
+        </p>
 
-        <div class="code-label">terminal</div>
-        <pre>ollama pull llama3.1            # chat / reasoning
-ollama pull nomic-embed-text    # embeddings</pre>
+        <table style="width:100%; border-collapse: collapse; margin-top: 22px; font-size: 0.95rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <th style="text-align:left; padding: 10px 12px; width: 22%;"></th>
+              <th style="text-align:left; padding: 10px 12px;">☁️ Ollama Cloud <span style="color: var(--coral);">(recommended)</span></th>
+              <th style="text-align:left; padding: 10px 12px;">🔒 Local</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Models</td>
+              <td style="padding: 10px 12px;"><code>gemma4:31b-cloud</code>, <code>glm-5.1:cloud</code>, <code>kimi-k2.6:cloud</code>, <code>qwen3-coder-next</code></td>
+              <td style="padding: 10px 12px;"><code>llama3.1</code> (chat), <code>nomic-embed-text</code> (embeddings)</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Quality</td>
+              <td style="padding: 10px 12px;">Frontier-tier — these punch alongside GPT-4-class models</td>
+              <td style="padding: 10px 12px;">Solid for everyday lookup; weaker on hard reasoning</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Cost</td>
+              <td style="padding: 10px 12px;">Free tier on a personal Ollama account</td>
+              <td style="padding: 10px 12px;">Free; uses your CPU/GPU</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Privacy</td>
+              <td style="padding: 10px 12px;">Notes summaries leave for inference; Ollama logs minimal</td>
+              <td style="padding: 10px 12px;"><strong>Nothing leaves your machine.</strong> Air-gap-grade.</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 12px; color: var(--muted);">Disk + RAM</td>
+              <td style="padding: 10px 12px;">~0 (models live in the cloud)</td>
+              <td style="padding: 10px 12px;">~5 GB download, 8 GB RAM at runtime</td>
+            </tr>
+          </tbody>
+        </table>
 
-        <div class="callout info">
-          <div class="callout-title info">Sizes</div>
-          <code>llama3.1</code> ≈ 4.7 GB · <code>nomic-embed-text</code> ≈ 274 MB. Plan for ~5 GB and a few minutes on a fast connection.
+        <div class="callout info" style="margin-top: 22px;">
+          <div class="callout-title info">Cloud setup (recommended)</div>
+          Sign up at <a href="https://ollama.com" target="_blank">ollama.com</a> · generate a free API key · then pull all four cloud models so the picker can offer them:
+          <pre style="margin-top: 10px;">ollama pull gemma4:31b-cloud
+ollama pull glm-5.1:cloud
+ollama pull kimi-k2.6:cloud
+ollama pull qwen3-coder-next</pre>
+          See the companion tutorial → <a href="https://coherencedaddy.com/tutorials/use-ollama-to-enhance-claude" target="_blank">Save 90% on Claude Code with Ollama Cloud</a> for the full router setup.
         </div>
 
-        <p style="color: var(--muted); margin-top: 14px;">Verify they're loaded:</p>
-
-        <div class="mock mock-term">
-          <div class="mock-term-chrome">
-            <div class="mock-dots"><span></span><span></span><span></span></div>
-            <span class="mock-title">Terminal — ollama</span>
-          </div>
-          <div class="mock-term-body"><span class="prompt">$</span>ollama list
-<span class="out-dim">NAME                       SIZE      MODIFIED</span>
-llama3.1:latest            <span class="blue">4.7 GB</span>    2 minutes ago
-nomic-embed-text:latest    <span class="blue">274 MB</span>    2 minutes ago
-
-<span class="prompt">$</span>curl -s localhost:11434/api/tags <span class="out-dim">| jq '.models[].name'</span>
-<span class="ok">"llama3.1:latest"</span>
-<span class="ok">"nomic-embed-text:latest"</span></div>
+        <div class="callout" style="margin-top: 14px;">
+          <div class="callout-title">Local setup (privacy fallback)</div>
+          <pre style="margin-top: 10px;">ollama pull llama3.1            # chat / reasoning (~4.7 GB)
+ollama pull nomic-embed-text    # embeddings (~274 MB)</pre>
+          Pick this if you want total privacy, work offline, or have a beefy machine you'd rather use than a free cloud tier.
         </div>
+
+        <p style="color: var(--muted); margin-top: 18px;">Verify either path with <code>ollama list</code>. The 🤖 Models button in your vault flips between them on the fly — no reinstall needed.</p>
       </div>
     </section>
 
