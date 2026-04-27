@@ -1,0 +1,12 @@
+.env
+.brain_state.json
+qdrant_storage/
+backups/
+sync.out.log
+sync.err.log
+reindex.log
+reindex.err
+venv/
+__pycache__/
+*.pyc
+.DS_Store

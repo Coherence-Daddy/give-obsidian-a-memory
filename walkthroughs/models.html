@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Models — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">🤖 MODELS</span>
+    <h1>Models</h1>
+    <p class="lede">Choose which "brain" actually answers your questions: Anthropic's cloud Claude, or a local Ollama model running on your own machine.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    Think of two consultants on call. One is a <strong>brilliant expert in a downtown office</strong> (Anthropic Claude — smartest, but you call them over the internet, and each call costs money). The other is an <strong>in-house assistant in your basement</strong> (Ollama — free and private, never leaves your house, a little less polished). The Models button is the <strong>switch on your phone</strong> deciding which one picks up when you press <em>Ask</em>.
+  </div>
+
+  <h2>What happens, step by step</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>You click the button</h3><p>A status panel pops up showing the current engine and the health of both options.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>It checks what's actually available</h3><p>Is the Anthropic CLI installed? Is an API key present? Is Ollama configured? Each gets a ✓ or ✖.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>You pick: cloud or local</h3><p>Three buttons — <em>Cancel</em>, <em>Switch to Ollama</em>, <em>Switch to Anthropic</em>.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>The choice is saved</h3><p>A small config file is updated and a notification confirms the switch.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><h3>Every other button uses the new engine from now on</h3><p>Import, Intake, and Ask all defer to whatever you picked here — until you change it again.</p></div>
+  </div>
+
+  <p>Use Anthropic when you want the <strong>best answers</strong>; use Ollama when you want <strong>privacy, no cost, or offline use</strong>.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p>State lives in <code>engine.conf</code> as a single line: <code>ACTIVE_ENGINE=anthropic</code> or <code>ACTIVE_ENGINE=ollama</code>. The script edits it in place via <code>sed</code>.</p>
+      <p>Health checks the script runs:</p>
+      <ul>
+        <li><strong>Anthropic:</strong> <code>command -v $ANTHROPIC_BIN</code>, plus presence of <code>ANTHROPIC_API_KEY</code> in <code>.env</code> (otherwise it falls back to Claude Code's native auth).</li>
+        <li><strong>Ollama:</strong> either an <code>OLLAMA_API_KEY</code> in <code>.env</code> for direct use, or the <code>claude-gemma</code> Two-Engine router on your <code>$PATH</code>.</li>
+      </ul>
+      <p>At call time, <code>engine-prefix.sh</code> reads <code>engine.conf</code> and emits the correct command prefix (<code>claude</code> vs. <code>claude-gemma</code> vs. an Ollama-direct invocation), which the other buttons embed when they launch Claude Code.</p>
+      <p>Override per-machine without editing scripts by dropping a <code>.env</code> next to <code>engine.conf</code> — see <code>.env.example</code>.</p>
+      <pre>cat /Users/exe/local-brain/engine.conf
+# ACTIVE_ENGINE=anthropic</pre>
+    </div>
+  </details>
+
+  <div class="note">Switching engines doesn't re-index anything. The vectors in Qdrant were built by the embedding model used during sync, not by Claude/Ollama — those only generate the written answers.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

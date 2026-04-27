@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync Brain — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">🔄 SYNC</span>
+    <h1>Sync Brain</h1>
+    <p class="lede">Re-read every project's notes so the brain's memory matches what's actually on disk right now.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    The brain has a <strong>library card catalog</strong>. When you write or edit notes, the books on the shelves change — but the catalog still lists the old version. <strong>Sync</strong> is the librarian walking the aisles, spotting what's new or changed, and updating the catalog so searches return today's reality, not last week's.
+  </div>
+
+  <h2>What happens, step by step</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>You click the button</h3><p>A Terminal window opens and the sync starts immediately. No prompts, no choices.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>It scans every vault</h3><p>The brain compares each note's last-modified time against what it already remembers.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>Only changed notes are re-read</h3><p>This is incremental — unchanged notes are skipped so it stays fast.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>New + changed notes are turned into searchable memory</h3><p>Each one is converted into a vector (a numeric fingerprint of meaning) and stored.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><h3>The Dashboard rebuilds</h3><p>So vector counts and timestamps reflect the new reality.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">6</div><h3>Status prints, then waits for a key press</h3><p>You see a summary; press any key to close the window.</p></div>
+  </div>
+
+  <p>Run this <strong>after writing or editing notes</strong>, or whenever <strong>🔍 Ask Brain</strong> seems to be missing something you know you wrote.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>sync.command</code> runs two Python entry points back-to-back:</p>
+      <pre>./venv/bin/python3 src/brain_manager.py index-all
+./venv/bin/python3 src/brain_manager.py dashboard</pre>
+      <ul>
+        <li><strong>index-all</strong> walks each registered vault, hashes file mtimes against the last-known state, chunks new/changed Markdown, generates embeddings, and upserts into Qdrant collections (one per project).</li>
+        <li><strong>dashboard</strong> regenerates the static HTML overview from the latest manifests + vector counts.</li>
+        <li>Deletions are reconciled too — notes that no longer exist on disk are removed from the index.</li>
+      </ul>
+      <p>Logs land in <code>reindex.log</code> / <code>reindex.err</code> in the local-brain folder. A scheduled launchd job (<code>com.local-brain.sync.plist</code>) can run this on a timer if installed.</p>
+    </div>
+  </details>
+
+  <div class="note">Sync is safe to run anytime — it's incremental and read-only against your notes. It only writes to the brain's own index.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

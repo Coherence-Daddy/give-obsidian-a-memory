@@ -37,6 +37,19 @@ The installer brews the dependencies, pulls the local models (`llama3.1`, `nomic
 - **Claude Desktop** — wired to read your vault via MCP. Ask it anything in plain English.
 - **Ollama** — runs `llama3.1` and `nomic-embed-text` locally so your notes never leave your machine.
 - **A vault template** — `🏠 Home`, `Tools/`, `Projects/`, `_Claude_Ollama_Human/`, and the conventions Claude reads to behave consistently.
+- **The full Local Brain system** *(opt-in during install)* — Qdrant + BGE-M3 semantic search, eight Obsidian sidebar buttons (`📋 Open Dashboard`, `🔍 Ask Brain`, `🔄 Sync Brain`, `📥 Intake`, `📂 Import`, `🤖 Models`, `📐 View Mermaid`, `🎨 View Excalidraw`), seven Claude Code slash commands (`/ask`, `/sync`, `/intake`, `/import`, `/dashboard`, `/status`, `/diagram`), and a FastMCP server so Claude Code can search the brain mid-conversation without you typing a thing.
+
+## The two flavors
+
+| | Lite | Full |
+|---|---|---|
+| **Setup** | Steps 1–4 of the installer | Steps 1–5 (say "yes" at the prompt) |
+| **Search** | Claude Desktop reads files via filesystem MCP | Semantic search over BGE-M3 embeddings in Qdrant |
+| **Ergonomics** | Type questions into Claude Desktop | One-click sidebar buttons + `/ask` slash command + auto-recall via MCP |
+| **Dependencies** | Claude Desktop, Obsidian, Ollama | Adds Docker (for Qdrant + embedder) and a Python venv |
+| **Best for** | "I just want Claude to know my notes" | "I want a real brain — searchable by meaning, queryable from anywhere" |
+
+Both share the same vault template; the Full flavor is a strict superset.
 
 ## What this is *not*
 
@@ -62,20 +75,36 @@ If you want Claude Desktop + Claude Code paired with Ollama (no Obsidian, just t
 
 ```
 presentation/
-  index.html          # the 16-slide tutorial (self-contained)
+  index.html              # the 16-slide tutorial (self-contained)
   cd-face-coral.png
 installer/
-  install.command     # macOS double-click installer
-  install.bat         # Windows launcher
-  install.ps1         # Windows worker (called by install.bat)
-  install.sh          # Linux installer
-  README.md           # per-platform notes + caveats
+  install.command         # macOS double-click installer
+  install.bat             # Windows launcher
+  install.ps1             # Windows worker (called by install.bat)
+  install.sh              # Linux installer
+  README.md               # per-platform notes + caveats
 vault-template/
   🏠 Home.md
-  Tools/              # the action notes Claude can run
-  Projects/           # empty; fills as you import
-  _Claude_Ollama_Human/  # conventions Claude reads
-  .obsidian/          # pre-configured plugins + coral-dark snippet
+  Tools/                  # the 8 button .md files (Open Dashboard, Ask, Sync,
+                          #   Intake, Import, Models, View Mermaid, View Excalidraw)
+  Projects/               # empty; fills as you import
+  _Claude_Ollama_Human/   # conventions Claude reads
+  .obsidian/              # pre-configured plugins + coral-dark snippet
+local-brain/               # the Full-flavor system (copied to ~/local-brain on install)
+  *.command               # button launchers (ask, sync, intake, import, models,
+                          #   view-mermaid, view-excalidraw, dashboard)
+  src/brain_manager.py    # indexer + semantic search pipeline
+  src/mcp_server.py       # FastMCP server exposing brain_search to Claude Code
+  docker-compose.yml      # Qdrant + BGE-M3 embedder, bound to 127.0.0.1
+  engine.conf, engine-prefix.sh, .env.example  # Anthropic ↔ Ollama toggle
+  deploy-buttons.sh       # idempotent vault-deployment script
+claude-commands/          # slash commands for Claude Code (~/.claude/commands/)
+  ask.md, sync.md, intake.md, import.md, dashboard.md, status.md, diagram.md
+walkthroughs/             # plain-English flowchart pages, one per button
+  index.html              # 9-card grid; entry point
+  ask.html, sync.html, intake.html, import.html, dashboard.html,
+  models.html, diagrams.html, mcp.html
+  _shared.css, logo.png
 ```
 
 ## Why this exists

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>View Diagrams — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">📐 🎨 DIAGRAMS</span>
+    <h1>View Mermaid &amp; View Excalidraw</h1>
+    <p class="lede">Two ways to look at any project's <code>infrastructure.md</code>: as a clean mermaid diagram, or as an editable hand-drawn canvas.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    Every project has a <strong>blueprint</strong> showing how its pieces fit together. <strong>📐 View Mermaid</strong> is opening the blueprint as a printed schematic — clean, precise, read-only. <strong>🎨 View Excalidraw</strong> is the same blueprint redrawn on a whiteboard so you can grab a pen and rearrange boxes by hand. Same information, two different surfaces depending on what you want to do.
+  </div>
+
+  <h2>What happens when you click 📐 View Mermaid</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>A picker lists your projects</h3><p>Pick the one whose architecture you want to see.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>Obsidian opens that project's <code>infrastructure.md</code></h3><p>The Mermaid Tools plugin renders the fenced diagram block as a crisp SVG. Mermaid Themes restyles it.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>Read or copy as needed</h3><p>Toggle Reading View (<code>Cmd+E</code>) if it shows raw text. Right-click the SVG to save or copy.</p></div>
+  </div>
+
+  <h2>What happens when you click 🎨 View Excalidraw</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>Same project picker</h3><p>Pick the one you want to redraw.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>Obsidian opens <code>infrastructure.md</code></h3><p>Same source file as the mermaid view.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>A reminder pops up</h3><p>Press <code>⌘P</code> → type "Excalidraw: Convert mermaid" → Enter.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>Excalidraw spawns an editable canvas</h3><p>A sibling <code>infrastructure.excalidraw.md</code> file is created. Drag boxes, rewrite labels, save changes.</p></div>
+  </div>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>view-mermaid.command</code> and <code>view-excalidraw.command</code> are Bash scripts that:</p>
+      <ul>
+        <li>List subfolders of <code>Projects Brain/Projects/</code> and present them via <code>osascript</code>'s <em>choose from list</em>.</li>
+        <li>URL-encode the chosen path with Python and call <code>open obsidian://open?vault=Projects+Brain&amp;file=Projects/&lt;name&gt;/infrastructure.md</code>.</li>
+        <li>The Excalidraw flavor additionally pops a <code>display dialog</code> reminder for the convert command.</li>
+      </ul>
+      <p><strong>Why two buttons, one source file?</strong> Mermaid is text — easy to diff, easy to embed. Excalidraw is graphics — easy to hand-edit. Both live next to each other so you can switch back and forth without losing context. The brain still indexes the mermaid version (it's text); the Excalidraw <code>.excalidraw.md</code> is excluded from indexing.</p>
+      <p><strong>Mermaid syntax rules in <code>/import</code>:</strong> ASCII arrows only (<code>--&gt;</code>), no slashes inside square brackets (<code>[/foo/]</code> creates a parallelogram and breaks rendering), no <code>&lt;br/&gt;</code> tags, no Unicode arrows. These guardrails are now enforced in the import slash command after we caught a parse error in the wild.</p>
+      <pre>open /Users/exe/local-brain/view-mermaid.command
+open /Users/exe/local-brain/view-excalidraw.command</pre>
+    </div>
+  </details>
+
+  <div class="note">Both buttons read the same <code>infrastructure.md</code>. Mermaid is your source of truth; Excalidraw is a visual scratchpad.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

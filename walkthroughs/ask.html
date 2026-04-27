@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Brain — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">🔍 ASK</span>
+    <h1>Ask Brain</h1>
+    <p class="lede">Type a question in plain English; get an answer drawn from your own notes.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    Imagine a <strong>research assistant who has read every note you've ever written</strong>. You don't have to remember which file it's in or what you titled it — you just ask "<em>what did we decide about pricing for the Acme deal?</em>" and they hand back the relevant pages, with a written summary on top.
+  </div>
+
+  <h2>What happens, step by step</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>It asks for your question</h3><p>A dialog appears; you type your query in plain language.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>It asks where to look</h3><p>Both vaults, just <em>projects</em>, or just <em>personal</em>. Narrowing scope makes results sharper.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>The brain converts your question into a "meaning fingerprint"</h3><p>Not keyword matching — it understands what you <em>mean</em>, even if your notes used different words.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>It pulls the closest matching notes</h3><p>The most semantically relevant chunks float to the top.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><h3>Claude writes a synthesized answer</h3><p>It reads those notes and gives you a written response with citations back to the source files.</p></div>
+  </div>
+
+  <p>Use this whenever you <strong>know you've written something but can't remember where</strong> — or want a synthesis across multiple notes you'd otherwise have to read one by one.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>ask.command</code> collects a query + vault scope via <code>osascript</code>, then opens Claude Code with <code>/ask "&lt;query&gt;" "" "&lt;vault&gt;"</code> auto-firing.</p>
+      <p>The <code>/ask</code> slash command:</p>
+      <ul>
+        <li>Embeds your query using the same model used during sync (so vectors are comparable).</li>
+        <li>Performs a similarity search in Qdrant across the chosen collection(s).</li>
+        <li>Feeds the top-k chunks into Claude as context, along with your original question.</li>
+        <li>Returns a synthesized answer with file paths so you can jump back to the source.</li>
+      </ul>
+      <p>The active LLM (Anthropic Claude or local Ollama) is whichever the <strong>🤖 Models</strong> button last selected — see <code>engine.conf</code>.</p>
+      <pre>/ask "what did we decide about pricing for Acme?" "" "projects"</pre>
+      <p>If a result feels stale or missing: run <strong>🔄 Sync Brain</strong> first — the index may be behind your notes.</p>
+    </div>
+  </details>
+
+  <div class="note">Quality of answers depends on freshness of the index. Stale index → stale answers.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

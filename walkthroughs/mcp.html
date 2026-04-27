@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCP Server — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">🧠 MCP</span>
+    <h1>The MCP server — auto-recall, no slash command needed</h1>
+    <p class="lede">An always-on bridge that lets Claude search your brain mid-conversation, on its own initiative.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    Until now, asking your brain something required typing <code>/ask</code>. The MCP server is like giving Claude a <strong>direct phone line</strong> to your filing cabinet. When a conversation drifts into territory you've already documented, Claude can pick up that phone, look something up, and bring the answer into the chat — without you having to remember to ask.
+  </div>
+
+  <h2>What it gives Claude</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3><code>brain_search</code></h3><p>Semantic search across all your notes. Claude calls it whenever a question would benefit from your existing knowledge.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3><code>brain_status</code></h3><p>Quick health check — how many chunks are indexed, what model is embedding, whether Qdrant is up.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3><code>brain_list_projects</code></h3><p>Inventory of every project the brain knows about, with chunk counts. Useful when Claude needs to scope a search.</p></div>
+  </div>
+
+  <h2>How to use it</h2>
+  <p>You don't. That's the point. As long as the server is registered, Claude decides when to call it. You'll see tool calls like <code>mcp__local-brain__brain_search</code> appear in the chat when it does.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>src/mcp_server.py</code> is a FastMCP-based stdio server that imports <code>brain_manager.py</code> directly — same Qdrant collection, same BGE-M3 embeddings, no duplication.</p>
+      <p>Registered at user scope:</p>
+      <pre>claude mcp add local-brain \
+  /Users/exe/local-brain/venv/bin/python3 \
+  /Users/exe/local-brain/src/mcp_server.py \
+  --scope user</pre>
+      <p>Verify it's connected:</p>
+      <pre>claude mcp list | grep local-brain
+# local-brain: ... ✓ Connected</pre>
+      <p>Tools exposed:</p>
+      <ul>
+        <li><code>brain_search(query, vault?, project?, limit?)</code> → JSON list of hits with file_path, project, type, preview, source_path, embed_model.</li>
+        <li><code>brain_status()</code> → vector counts per vault, state file location, embed model.</li>
+        <li><code>brain_list_projects(vault?)</code> → grouped chunk counts per project.</li>
+      </ul>
+      <p><strong>Why MCP in addition to <code>/ask</code>?</strong> Slash commands are user-initiated; MCP tools are model-initiated. Both reach the same Qdrant collection — different ergonomics. <code>/ask</code> wins when you want a deliberate, scoped query. MCP wins when you want Claude to remember things on its own without prompting.</p>
+      <p><strong>Memory bridge (separate from MCP):</strong> after every <code>/sync</code>, <code>brain_manager.py</code> writes <code>~/.claude/memory/reference_local_brain_*.md</code> — small pointer notes Claude Code auto-loads at session start. So even before any tool call, Claude knows the brain exists and how to query it.</p>
+    </div>
+  </details>
+
+  <div class="note">If <code>claude mcp list</code> shows the server as ✗ disconnected, restart your Claude Code session.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Local Brain — incremental reindex every 10 minutes.
+
+  TO ENABLE (off by default):
+    cp /Users/exe/local-brain/com.local-brain.sync.plist ~/Library/LaunchAgents/
+    launchctl load ~/Library/LaunchAgents/com.local-brain.sync.plist
+
+  TO DISABLE:
+    launchctl unload ~/Library/LaunchAgents/com.local-brain.sync.plist
+    rm ~/Library/LaunchAgents/com.local-brain.sync.plist
+
+  Logs: /Users/exe/local-brain/sync.out.log and sync.err.log
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.local-brain.sync</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/exe/local-brain/venv/bin/python3</string>
+        <string>/Users/exe/local-brain/src/brain_manager.py</string>
+        <string>index-all</string>
+    </array>
+
+    <key>StartInterval</key>
+    <integer>600</integer>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/exe/local-brain/sync.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/exe/local-brain/sync.err.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>

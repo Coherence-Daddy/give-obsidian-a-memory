@@ -5,3 +5,13 @@ node_modules/
 .env.local
 .vscode/
 .idea/
+
+# Local Brain runtime artifacts — never push user data
+local-brain/venv/
+local-brain/qdrant_storage/
+local-brain/backups/
+local-brain/.brain_state.json
+local-brain/.env
+local-brain/__pycache__/
+local-brain/src/__pycache__/
+**/*.pyc

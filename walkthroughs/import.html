@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Import Project — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">📂 IMPORT</span>
+    <h1>Import Project</h1>
+    <p class="lede">Point the brain at a folder you already have on disk so it can read and remember what's in it.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    You already own a <strong>filing cabinet full of papers</strong>. Import is you saying to a new assistant: "<strong>Here's the cabinet — go skim everything inside and write me a summary card so you'll remember what's in it next time I ask.</strong>" The papers stay where they are; the assistant just learns about them.
+  </div>
+
+  <h2>What happens, step by step</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>It confirms the engine</h3><p>A small dialog shows whether you're using <strong>Anthropic</strong> (Claude) or <strong>Ollama</strong> (local). Click <em>Continue</em>, or <em>Change…</em> to jump to the Models picker.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>A folder picker opens</h3><p>You choose the project folder you want the brain to know about.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>It asks what to call it</h3><p>A short text box lets you confirm or rename how the project will appear in the brain.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>A Terminal window opens</h3><p>Claude Code starts up inside that folder so it can actually read the files.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><h3>The /import command runs automatically</h3><p>Claude scans the folder, drafts a README + infrastructure diagram + manifest, asks you to confirm, then writes them into <code>Projects Brain/Projects/&lt;name&gt;/</code> and indexes them into Qdrant immediately.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">6</div><h3>The project shows up on the Dashboard</h3><p>Claude tells you exactly how many chunks were embedded. From now on, ask questions about it with <strong>🔍 Ask Brain</strong> or view the diagram with <strong>📐 View Mermaid</strong>.</p></div>
+  </div>
+
+  <p>Use this when you have an existing project (a code repo, a research folder, a client engagement) and want the brain to know it exists.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>import.command</code> is a Bash script that:</p>
+      <ul>
+        <li>Sources <code>engine.conf</code> + <code>engine-prefix.sh</code> to pick the active LLM (Anthropic or Ollama).</li>
+        <li>Uses <code>osascript</code> for the native folder-picker and name dialog.</li>
+        <li>Opens Terminal at the chosen folder and auto-fires <code>/import "&lt;path&gt;" "&lt;name&gt;"</code> in Claude Code.</li>
+      </ul>
+      <p>The <code>/import</code> slash command itself does the real work: it skims the folder (top-level only, ~30 seconds), drafts <code>README.md</code> + <code>infrastructure.md</code> (mermaid diagram with strict ASCII syntax) + <code>.brain.yml</code> manifest, asks you to confirm, then writes them into <code>Projects Brain/Projects/&lt;name&gt;/</code> and immediately runs <code>brain_manager.py index projects "&lt;name&gt;"</code> to embed the new chunks into Qdrant.</p>
+      <pre>open /Users/exe/local-brain/import.command</pre>
+      <p><strong>Source code stays on disk.</strong> Only summaries land in the vault. The original folder path is stored in <code>source_path</code> frontmatter so Claude can still read raw code on demand.</p>
+    </div>
+  </details>
+
+  <div class="note">Import = "tell the brain this exists." It does not move, copy, or change your files.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>

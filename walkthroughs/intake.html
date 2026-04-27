@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intake Project — Local Brain Walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="_shared.css">
+</head>
+<body>
+<a class="brand" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+  <img src="logo.png" alt="Coherence Daddy">
+  <span class="brand-text">
+    <span class="brand-name">Coherence Daddy</span>
+    <span class="brand-tag">Faith-driven technology</span>
+  </span>
+</a>
+<div class="wrap">
+  <header>
+    <div class="crumb"><a href="index.html">← All buttons</a></div>
+    <span class="tag">📥 INTAKE</span>
+    <h1>Intake Project</h1>
+    <p class="lede">Start a fresh project from scratch — the brain creates the folder, the template files, and the manifest for you.</p>
+  </header>
+
+  <h2>The analogy</h2>
+  <div class="analogy">
+    Import is "<strong>here's my old filing cabinet, learn what's inside</strong>." Intake is the opposite: "<strong>I'm starting a new project today — please hand me a clean folder, with the labelled tabs already in place, ready to fill in.</strong>" You walk away with a structured starting point instead of a blank page.
+  </div>
+
+  <h2>What happens, step by step</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><h3>It asks for a project name</h3><p>A small dialog pops up; you type the name of your new project.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><h3>It asks which vault</h3><p>Choose <em>projects</em> (work) or <em>personal</em> — that decides where the new folder lives.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><h3>The brain scaffolds the folder</h3><p>It creates a fresh project directory pre-filled with a README template and a manifest file.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><h3>A Terminal opens inside the new folder</h3><p>Claude Code starts up and runs <code>/intake</code> automatically.</p></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><h3>Claude interviews you</h3><p>It asks structured questions about goals, scope, and stakeholders, and fills the README + manifest in for you.</p></div>
+  </div>
+
+  <p>Use this at the <strong>start of any new project</strong> so it begins life already wired into the brain.</p>
+
+  <details>
+    <summary>Technical details</summary>
+    <div class="body">
+      <p><code>intake.command</code> calls <code>brain_manager.py scaffold &lt;vault&gt; &lt;name&gt;</code>, which:</p>
+      <ul>
+        <li>Creates a new project folder under the chosen Obsidian vault.</li>
+        <li>Drops in <code>local_brain_template.md</code> as <code>README.md</code>.</li>
+        <li>Initializes a <code>.brain.yml</code> manifest with name, vault, created-at, etc.</li>
+      </ul>
+      <p>It then opens Terminal in the new folder and auto-runs <code>/intake "&lt;name&gt;"</code> — a Claude Code slash command that walks you through a structured Q&amp;A and writes the answers into the README + manifest.</p>
+      <pre>./venv/bin/python3 src/brain_manager.py scaffold projects "My New Project"</pre>
+      <p>Like Import, intake doesn't index anything yet — content gets embedded on the next <strong>🔄 Sync Brain</strong>.</p>
+    </div>
+  </details>
+
+  <div class="note">Intake = "create a new project." Import = "teach the brain about an existing one." Use one or the other, not both, for any given folder.</div>
+
+  <footer><a href="index.html">← back to all walkthroughs</a></footer>
+</div>
+</body>
+</html>
