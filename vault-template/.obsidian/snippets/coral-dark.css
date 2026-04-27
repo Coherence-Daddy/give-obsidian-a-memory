@@ -1,0 +1,150 @@
+/* Coral Dark — matches setup-guide HTML aesthetic */
+.theme-dark {
+  --canvas: #0E0E10;
+  --surface: #18181B;
+  --ink: #F2F1ED;
+  --muted: #A1A1A6;
+  --whisper: rgba(255,255,255,0.08);
+  --whisper-strong: rgba(255,255,255,0.14);
+  --accent-coral: #FF6B4A;
+  --accent-pressed: #E5553A;
+  --c-success: #4A9D7C;
+  --c-danger:  #D94343;
+  --c-warn:    #D29922;
+  --c-blue:    #5B9DF9;
+  --c-purple:  #A37BF9;
+
+  --background-primary: var(--canvas);
+  --background-primary-alt: #121214;
+  --background-secondary: var(--surface);
+  --background-secondary-alt: #1f1f23;
+  --background-modifier-border: var(--whisper);
+  --background-modifier-hover: var(--whisper);
+  --background-modifier-active-hover: var(--whisper-strong);
+  --text-normal: var(--ink);
+  --text-muted:  var(--muted);
+  --text-faint:  #6e6e73;
+  --text-accent: var(--accent-coral);
+  --text-accent-hover: var(--accent-pressed);
+  --interactive-accent: var(--accent-coral);
+  --interactive-accent-hover: var(--accent-pressed);
+  --link-color: var(--accent-coral);
+  --link-color-hover: var(--accent-pressed);
+  --tag-color: var(--c-purple);
+  --tag-background: rgba(163,123,249,0.10);
+  --code-background: #121214;
+  --code-normal: #F2F1ED;
+  --h1-color: var(--ink);
+  --h2-color: var(--ink);
+  --h3-color: var(--accent-coral);
+  --h4-color: var(--c-blue);
+  --h5-color: var(--c-purple);
+  --h6-color: var(--muted);
+
+  --font-text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-interface: var(--font-text);
+  --font-monospace: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+}
+
+.theme-dark body { background: var(--canvas); }
+
+/* Sidebar polish */
+.theme-dark .nav-file-title.is-active,
+.theme-dark .nav-folder-title.is-active {
+  background: rgba(255,107,74,0.10);
+  border-radius: var(--radius-s);
+}
+.theme-dark .nav-file-title:hover,
+.theme-dark .nav-folder-title:hover {
+  background: var(--whisper);
+  border-radius: var(--radius-s);
+}
+
+/* Headings */
+.theme-dark .markdown-rendered h1 { letter-spacing: -0.02em; font-weight: 600; }
+.theme-dark .markdown-rendered h2 {
+  border-bottom: 1px solid var(--whisper);
+  padding-bottom: 0.3em;
+  letter-spacing: -0.01em;
+}
+.theme-dark .markdown-rendered h3 { color: var(--accent-coral); }
+
+/* Inline code + code blocks */
+.theme-dark code, .theme-dark .HyperMD-codeblock {
+  background: var(--code-background);
+  border-radius: var(--radius-s);
+}
+.theme-dark .markdown-rendered pre {
+  border: 1px solid var(--whisper);
+  border-radius: var(--radius-m);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.32);
+}
+
+/* Callouts feel */
+.theme-dark .callout {
+  border-radius: var(--radius-m);
+  border: 1px solid var(--whisper);
+  background: var(--surface);
+}
+
+/* Tables */
+.theme-dark .markdown-rendered table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--whisper);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+.theme-dark .markdown-rendered th {
+  background: var(--surface);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+/* Tabs / titlebar */
+.theme-dark .workspace-tab-header.is-active {
+  background: var(--surface);
+}
+.theme-dark .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--accent-coral);
+}
+
+/* Mermaid: coral on canvas */
+.theme-dark .mermaid {
+  background: var(--surface);
+  border: 1px solid var(--whisper);
+  border-radius: var(--radius-m);
+  padding: 16px;
+}
+.theme-dark .mermaid .node rect,
+.theme-dark .mermaid .node polygon,
+.theme-dark .mermaid .node circle,
+.theme-dark .mermaid .node ellipse {
+  fill: #1f1f23 !important;
+  stroke: var(--accent-coral) !important;
+  stroke-width: 1.5px !important;
+}
+.theme-dark .mermaid .node .label,
+.theme-dark .mermaid .nodeLabel,
+.theme-dark .mermaid text { fill: var(--ink) !important; color: var(--ink) !important; }
+.theme-dark .mermaid .edgePath .path,
+.theme-dark .mermaid .flowchart-link { stroke: var(--muted) !important; stroke-width: 1.5px !important; }
+.theme-dark .mermaid .arrowheadPath { fill: var(--muted) !important; stroke: var(--muted) !important; }
+.theme-dark .mermaid .cluster rect {
+  fill: rgba(255,255,255,0.02) !important;
+  stroke: var(--whisper-strong) !important;
+  stroke-dasharray: 4 4;
+}
+
+/* Selection */
+.theme-dark ::selection { background: var(--accent-coral); color: var(--canvas); }
+
+/* Scrollbars */
+.theme-dark ::-webkit-scrollbar-thumb { background: var(--whisper-strong); border-radius: 8px; }
+.theme-dark ::-webkit-scrollbar-track { background: transparent; }

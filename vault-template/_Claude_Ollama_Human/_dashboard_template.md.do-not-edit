@@ -1,0 +1,22 @@
+# 🧠 Project Brain Dashboard
+## 📋 Overview
+- **Project**: {{project_name}}
+- **Status**: {{status}}
+- **Last Synced**: {{last_sync}}
+
+## 🏗️ Architecture
+Source file: [[infrastructure]]
+
+```mermaid
+{{infrastructure_mermaid}}
+```
+
+## 💡 Semantic Insights
+*The Local Brain automatically finds these connections...*
+
+{{semantic_insights}}
+
+## 📂 Quick Access
+- [[README]]
+- [[Project Notes]]
+- [[decisions]]

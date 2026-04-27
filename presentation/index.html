@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude forgets you. Your notes don't. — Claude × Ollama × Obsidian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1882924299982046" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --canvas: #0E0E10;
+    --surface: #18181B;
+    --surface-2: #1D1D20;
+    --surface-3: #232327;
+    --ink: #F2F1ED;
+    --muted: #A1A1A6;
+    --whisper: rgba(255,255,255,0.08);
+    --whisper-strong: rgba(255,255,255,0.14);
+    --accent: #FF6B4A;
+    --accent-pressed: #E5553A;
+    --success: #4A9D7C;
+    --danger: #D94343;
+    --warn: #D29922;
+    --blue: #5B9DF9;
+    --purple: #A37BF9;
+
+    --font-sans: "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.32);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.42);
+    --shadow-xl: 0 24px 64px rgba(0,0,0,0.5);
+
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --sidebar-w: 280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent); color: var(--canvas); }
+
+  /* ---------- Layout ---------- */
+  .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--whisper);
+    padding: 28px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--whisper-strong); border-radius: 3px; }
+
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 4px 22px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--whisper);
+  }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+  .brand-text .name { font-size: 0.92rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand-text .tag {
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 3px;
+  }
+
+  .os-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; margin: 0 4px 14px;
+    background: var(--surface-2); border: 1px solid var(--whisper-strong);
+    border-radius: 999px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--ink); width: fit-content;
+    transition: background 180ms var(--ease);
+  }
+  .os-pill:hover { background: var(--surface-3); }
+  .os-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .toc-section {
+    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent);
+    margin: 16px 8px 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .toc-section::before { content: ""; width: 14px; height: 1px; background: var(--accent); }
+  .toc-section:first-of-type { margin-top: 0; }
+
+  .toc-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    cursor: pointer; color: var(--muted); font-size: 0.84rem;
+    transition: background 180ms var(--ease), color 180ms var(--ease);
+    border-left: 2px solid transparent; margin-left: -2px;
+    line-height: 1.3; text-align: left; background: transparent;
+    border-top: 0; border-right: 0; border-bottom: 0; width: 100%;
+    font-family: inherit;
+  }
+  .toc-item:hover { color: var(--ink); background: rgba(255,255,255,0.03); }
+  .toc-item.active {
+    color: var(--ink); background: rgba(255,107,74,0.08);
+    border-left-color: var(--accent);
+  }
+  .toc-item .num {
+    font-family: var(--font-mono); font-size: 0.7rem;
+    color: var(--muted); min-width: 22px; text-align: right; flex-shrink: 0;
+  }
+  .toc-item.active .num { color: var(--accent); }
+  .toc-item .label { flex: 1; min-width: 0; }
+
+  .progress-block { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--whisper); }
+  .progress-label {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px; display: flex; justify-content: space-between;
+  }
+  .progress-bar { height: 4px; background: var(--whisper); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 320ms var(--ease); border-radius: 2px; }
+
+  .cd-sidebar-link {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; padding: 10px 8px;
+    border-radius: var(--radius-sm); text-decoration: none;
+    color: var(--muted); transition: background 180ms var(--ease);
+  }
+  .cd-sidebar-link:hover { background: rgba(255,255,255,0.03); color: var(--ink); }
+  .cd-monogram { width: 28px; height: 28px; border-radius: 6px; }
+  .cd-sidebar-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .cd-sidebar-label { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .cd-sidebar-name { font-size: 0.78rem; font-weight: 600; color: var(--ink); }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(255,107,74,0.07), transparent 55%),
+      radial-gradient(circle at 10% 90%, rgba(91,157,249,0.05), transparent 55%),
+      var(--canvas);
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 60px 80px 180px;
+    overflow-y: auto; overflow-x: hidden;
+    opacity: 0; transform: translateY(20px); pointer-events: none;
+    transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+    -webkit-overflow-scrolling: touch;
+  }
+  .slide.active { opacity: 1; transform: none; pointer-events: auto; }
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 240px; }
+    .slide { padding: 40px 36px 160px; }
+  }
+
+  .slide-inner {
+    max-width: 980px; margin: 0 auto;
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  .slide-inner.center {
+    min-height: calc(100vh - 240px);
+    justify-content: center;
+  }
+  .slide-inner.center { justify-content: center; }
+
+  .slide-eyebrow {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 22px; display: inline-flex; align-items: center; gap: 12px;
+  }
+  .slide-eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  .slide-eyebrow.muted { color: var(--muted); }
+  .slide-eyebrow.muted::before { background: var(--muted); }
+
+  .slide h1 {
+    font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+    font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
+    margin-bottom: 26px; max-width: 18ch;
+  }
+  .slide h1 em { font-style: normal; color: var(--accent); }
+  .slide h2 {
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+    font-weight: 700; letter-spacing: -0.022em; line-height: 1.1;
+    margin-bottom: 18px; max-width: 22ch;
+  }
+  .slide h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.012em; margin-bottom: 12px; }
+  .slide p, .slide li { color: rgba(242,241,237,0.86); }
+  .slide .lede {
+    font-size: 1.18rem; color: var(--muted); max-width: 60ch;
+    margin-bottom: 30px; line-height: 1.5;
+  }
+  .slide ul, .slide ol { margin: 14px 0 18px 22px; }
+  .slide li { margin-bottom: 9px; font-size: 1rem; }
+  .slide a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid rgba(255,107,74,0.35);
+    transition: border-color 180ms var(--ease);
+  }
+  .slide a:hover { border-bottom-color: var(--accent); }
+
+  kbd {
+    background: var(--surface-2); border: 1px solid var(--whisper-strong);
+    border-radius: 4px; padding: 2px 7px;
+    font-family: var(--font-mono); font-size: 0.78em; color: var(--ink);
+  }
+
+  pre {
+    background: var(--surface); border: 1px solid var(--whisper);
+    border-radius: var(--radius-md); padding: 18px 22px;
+    overflow-x: auto; font-family: var(--font-mono);
+    font-size: 0.85rem; line-height: 1.65; margin: 16px 0; color: #d8d8db;
+  }
+  code:not(pre code) {
+    background: rgba(255,107,74,0.08); color: var(--accent);
+    padding: 2px 7px; border-radius: 5px;
+    font-family: var(--font-mono); font-size: 0.85em;
+  }
+  .code-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 0.66rem;
+    font-weight: 500; letter-spacing: 0.14em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .code-label::before { content: "$"; color: var(--accent); font-weight: 700; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(255,107,74,0.06);
+    padding: 16px 20px;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin: 18px 0; font-size: 0.96rem;
+  }
+  .callout.warn { border-left-color: var(--warn); background: rgba(210,153,34,0.07); }
+  .callout.danger { border-left-color: var(--danger); background: rgba(217,67,67,0.07); }
+  .callout.success { border-left-color: var(--success); background: rgba(74,157,124,0.07); }
+  .callout.info { border-left-color: var(--blue); background: rgba(91,157,249,0.06); }
+  .callout-title {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .callout-title.accent { color: var(--accent); }
+  .callout-title.warn { color: var(--warn); }
+  .callout-title.danger { color: var(--danger); }
+  .callout-title.success { color: var(--success); }
+  .callout-title.info { color: var(--blue); }
+
+  /* ---------- Two-col ---------- */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ---------- Cover ---------- */
+  .cover .cover-tag {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 22px; display: inline-flex; align-items: center; gap: 12px;
+  }
+  .cover .cover-tag::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  .cover-meta {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    color: var(--muted); font-size: 0.82rem; font-family: var(--font-mono);
+    margin-top: 32px;
+  }
+  .cover-meta .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; }
+
+  /* ---------- Path picker ---------- */
+  .path-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 28px 0 18px;
+  }
+  @media (max-width: 900px) { .path-grid { grid-template-columns: 1fr; } }
+  .path-card {
+    position: relative; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--whisper); border-radius: var(--radius-lg);
+    padding: 28px; box-shadow: var(--shadow-md);
+    cursor: pointer; font-family: inherit; text-align: left;
+    transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .path-card:hover { border-color: var(--whisper-strong); transform: translateY(-2px); }
+  .path-card.recommended { border-color: rgba(255,107,74,0.5); }
+  .path-card .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,107,74,0.12); color: var(--accent);
+    font-family: var(--font-mono); font-size: 0.62rem;
+    letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .path-card .badge.muted { background: var(--surface-2); color: var(--muted); }
+  .path-card .badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .path-card .title { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; color: var(--ink); }
+  .path-card .desc { color: rgba(242,241,237,0.82); font-size: 0.95rem; line-height: 1.5; }
+  .path-card .meta {
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--whisper);
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+
+  /* ---------- OS picker ---------- */
+  .os-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 24px 0; }
+  @media (max-width: 700px) { .os-grid { grid-template-columns: 1fr; } }
+  .os-card {
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--whisper);
+    border-radius: var(--radius-lg); padding: 24px;
+    cursor: pointer; text-align: left; font-family: inherit;
+    transition: border-color 180ms var(--ease), background 180ms var(--ease);
+  }
+  .os-card:hover { border-color: var(--whisper-strong); }
+  .os-card.selected { border-color: var(--accent); background: rgba(255,107,74,0.04); }
+  .os-card .os-name {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .os-card.selected .os-name { color: var(--accent); }
+  .os-card .os-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+  .os-card .os-file {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    color: var(--accent); margin-top: 10px; word-break: break-all;
+  }
+
+  /* ---------- Step list ---------- */
+  .steps { list-style: none; margin: 16px 0 !important; padding: 0; counter-reset: step; }
+  .steps li {
+    position: relative; padding: 16px 16px 16px 56px;
+    border-left: 1px solid var(--whisper); margin: 0 0 4px !important;
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute; left: -16px; top: 14px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--whisper-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent);
+  }
+  .steps li strong { color: var(--ink); display: block; margin-bottom: 4px; font-size: 1.02rem; }
+  .steps li span { color: rgba(242,241,237,0.78); font-size: 0.95rem; line-height: 1.55; }
+
+  /* ---------- Plugin grid ---------- */
+  .plugin-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px; margin: 18px 0;
+  }
+  .plugin-card {
+    background: var(--surface); border: 1px solid var(--whisper);
+    border-radius: var(--radius-md); padding: 16px;
+  }
+  .plugin-card .name {
+    font-family: var(--font-mono); font-size: 0.85rem;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .plugin-card .desc { font-size: 0.88rem; color: rgba(242,241,237,0.78); line-height: 1.5; }
+
+  /* ---------- Vault tree ---------- */
+  .vault-tree {
+    background: var(--surface); border: 1px solid var(--whisper);
+    border-radius: var(--radius-md); padding: 22px 26px;
+    font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.85;
+    color: var(--ink); margin: 16px 0;
+  }
+  .vault-tree .folder { color: var(--accent); }
+  .vault-tree .tool   { color: var(--blue); }
+  .vault-tree .meta   { color: var(--muted); }
+
+  /* ---------- Floating nav controls (bottom-left, original style) ---------- */
+  .nav-controls {
+    position: fixed; bottom: 24px;
+    left: calc(var(--sidebar-w) + 32px);
+    display: flex; align-items: center; gap: 12px;
+    pointer-events: none; z-index: 30;
+  }
+  .nav-btn {
+    pointer-events: auto;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent); border: 1px solid var(--accent);
+    color: var(--canvas);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.15rem; font-weight: 700;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--accent-pressed); border-color: var(--accent-pressed);
+    transform: scale(1.05);
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-btn:disabled:hover { background: var(--accent); border-color: var(--accent); transform: none; }
+  @keyframes pulse-next {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  body[data-current-slide="0"] #next-btn { animation: pulse-next 2.2s ease-in-out infinite; }
+  body[data-current-slide="0"] #next-btn:hover { transform: scale(1.12); }
+  .slide-counter {
+    pointer-events: auto;
+    font-family: var(--font-mono); font-size: 0.78rem;
+    letter-spacing: 0.14em; color: var(--canvas);
+    background: var(--accent); border: 1px solid var(--accent);
+    border-radius: 999px; padding: 9px 18px;
+    display: flex; align-items: center; gap: 8px; font-weight: 700;
+  }
+  .slide-counter .sep { opacity: 0.55; }
+  @media (max-width: 900px) {
+    .nav-controls { left: 24px; bottom: 18px; gap: 8px; }
+    .nav-btn { width: 40px; height: 40px; font-size: 1rem; }
+  }
+
+  /* ---------- Social icons · top-right of every slide ---------- */
+  .social-icons {
+    position: fixed; top: 18px; right: 22px;
+    display: flex; gap: 8px; z-index: 30; pointer-events: auto;
+  }
+  .social-icons a {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--whisper);
+    color: var(--ink); text-decoration: none;
+    transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .social-icons a:hover {
+    background: var(--surface-2); border-color: var(--accent);
+    color: var(--accent); transform: translateY(-2px);
+  }
+  .social-icons svg { width: 16px; height: 16px; fill: currentColor; }
+  @media (max-width: 720px) {
+    .social-icons { top: 14px; right: 14px; gap: 6px; }
+    .social-icons a { width: 32px; height: 32px; }
+  }
+
+  /* ---------- Brutalist stamp · bottom-right of every slide ---------- */
+  .cd-stamp {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 168px; height: 64px; z-index: 25;
+    display: block; text-decoration: none;
+    transition: transform 220ms var(--ease), opacity 220ms var(--ease);
+    pointer-events: auto;
+  }
+  .cd-stamp:hover { transform: translateY(-2px); }
+  body[data-current-slide="0"] .cd-stamp { opacity: 0; pointer-events: none; }
+  .cd-stamp svg { width: 100%; height: 100%; display: block; }
+  @media (max-width: 720px) {
+    .cd-stamp { width: 132px; height: 50px; bottom: 16px; right: 16px; }
+  }
+
+  /* ---------- Mock browser / app screenshots ---------- */
+  .mock {
+    margin: 22px 0; border: 1px solid var(--whisper);
+    border-radius: var(--radius-lg); background: var(--surface);
+    overflow: hidden; box-shadow: var(--shadow-lg);
+  }
+  .mock-chrome {
+    display: flex; align-items: center; gap: 14px;
+    padding: 11px 16px; background: var(--surface-2);
+    border-bottom: 1px solid var(--whisper);
+  }
+  .mock-dots { display: flex; gap: 6px; }
+  .mock-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .mock-dots span:nth-child(1) { background: #FF5F56; }
+  .mock-dots span:nth-child(2) { background: #FFBD2E; }
+  .mock-dots span:nth-child(3) { background: #27C93F; }
+  .mock-title {
+    flex: 1; text-align: center;
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted);
+  }
+  .mock-body { padding: 22px 26px; }
+
+  /* Mock terminal */
+  .mock-term { background: #0a0a0c; border: 1px solid var(--whisper); border-radius: var(--radius-lg); margin: 22px 0; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .mock-term-chrome { display: flex; align-items: center; padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--whisper); position: relative; }
+  .mock-term-chrome .mock-dots { position: absolute; left: 16px; }
+  .mock-term-chrome .mock-title { flex: 1; }
+  .mock-term-body {
+    padding: 18px 22px;
+    font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.65; color: #d6d6db;
+    white-space: pre-wrap;
+  }
+  .mock-term-body .prompt { color: var(--accent); margin-right: 8px; }
+  .mock-term-body .out-dim { color: var(--muted); }
+  .mock-term-body .ok { color: var(--success); }
+  .mock-term-body .blue { color: var(--blue); }
+  .mock-term-body .coral { color: var(--accent); }
+  .mock-term-body .warn { color: var(--warn); }
+
+  /* Mock Obsidian explorer */
+  .mock-obsidian-body { display: grid; grid-template-columns: 220px 1fr; min-height: 280px; padding: 0; }
+  .mock-explorer { background: var(--surface-2); border-right: 1px solid var(--whisper); padding: 14px 12px; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.85; }
+  .mock-explorer .row { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+  .mock-explorer .row.muted { color: var(--muted); }
+  .mock-explorer .row.active { background: rgba(255,107,74,0.10); color: var(--accent); }
+  .mock-explorer .row.dot::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 2px; }
+  .mock-explorer .row.coral::before  { background: var(--accent); }
+  .mock-explorer .row.blue::before   { background: var(--blue); }
+  .mock-explorer .row.purple::before { background: var(--purple); }
+  .mock-explorer .row.green::before  { background: var(--success); }
+  .mock-doc { padding: 22px 28px; }
+  .mock-doc h4 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; color: var(--ink); }
+  .mock-doc p { color: rgba(242,241,237,0.78); font-size: 0.92rem; margin-bottom: 10px; }
+
+  /* Mock Claude chat */
+  .mock-chat { padding: 18px 22px; font-size: 0.92rem; }
+  .mock-chat .turn { margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .mock-chat .who { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; min-width: 56px; padding-top: 3px; }
+  .mock-chat .who.you { color: var(--blue); }
+  .mock-chat .who.claude { color: var(--accent); }
+  .mock-chat .msg { color: rgba(242,241,237,0.92); line-height: 1.5; flex: 1; }
+  .mock-chat .msg code { background: rgba(255,107,74,0.10); color: var(--accent); padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
+  .mock-chat .cite { display: inline-block; margin-left: 6px; padding: 1px 7px; background: var(--surface-2); border: 1px solid var(--whisper); border-radius: 999px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+
+  /* ---------- Sidebar ad slot ---------- */
+  .ad-slot {
+    margin-top: 14px;
+    padding: 10px 8px 12px;
+    border-top: 1px solid var(--whisper);
+  }
+  .ad-label {
+    font-family: var(--font-mono); font-size: 0.55rem; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); opacity: 0.6; margin-bottom: 6px;
+  }
+  .ad-slot ins.adsbygoogle { display: block; min-height: 250px; }
+
+  /* OS-conditional content visibility */
+  body[data-os="macos"]   .os-only:not(.macos),
+  body[data-os="windows"] .os-only:not(.windows),
+  body[data-os="linux"]   .os-only:not(.linux) { display: none; }
+
+</style>
+</head>
+<body data-os="macos">
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="#FF6B4A"/>
+        <path d="M10 16 L14 20 L22 12" stroke="#0E0E10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="name">Obsidian × Claude × Ollama</span>
+        <span class="tag">Setup · Memory Brain</span>
+      </div>
+    </div>
+
+    <button class="os-pill" id="os-pill" title="Click to change platform">
+      <span class="os-pill-dot"></span>
+      <span id="os-pill-name">macOS</span>
+      <span style="opacity: 0.55; margin-left: 4px;">change</span>
+    </button>
+
+    <div class="toc-section">Intro</div>
+    <button class="toc-item" data-slide="0"><span class="num">01</span><span class="label">Give Obsidian a memory</span></button>
+    <button class="toc-item" data-slide="1"><span class="num">02</span><span class="label">What this gets you</span></button>
+    <button class="toc-item" data-slide="2"><span class="num">03</span><span class="label">Pick your path</span></button>
+
+    <div class="toc-section">Path A · One-click</div>
+    <button class="toc-item" data-slide="3"><span class="num">04</span><span class="label">Pick your platform</span></button>
+    <button class="toc-item" data-slide="4"><span class="num">05</span><span class="label">Download &amp; double-click</span></button>
+    <button class="toc-item" data-slide="5"><span class="num">06</span><span class="label">What the installer does</span></button>
+    <button class="toc-item" data-slide="6"><span class="num">07</span><span class="label">First open</span></button>
+
+    <div class="toc-section">Path B · Manual</div>
+    <button class="toc-item" data-slide="7"><span class="num">08</span><span class="label">Install three apps</span></button>
+    <button class="toc-item" data-slide="8"><span class="num">09</span><span class="label">Pull Ollama models</span></button>
+    <button class="toc-item" data-slide="9"><span class="num">10</span><span class="label">Create the vault</span></button>
+    <button class="toc-item" data-slide="10"><span class="num">11</span><span class="label">Install plugins</span></button>
+    <button class="toc-item" data-slide="11"><span class="num">12</span><span class="label">Wire MCP</span></button>
+    <button class="toc-item" data-slide="12"><span class="num">13</span><span class="label">Restart &amp; verify</span></button>
+
+    <div class="toc-section">Use it</div>
+    <button class="toc-item" data-slide="13"><span class="num">14</span><span class="label">Daily loop</span></button>
+    <button class="toc-item" data-slide="14"><span class="num">15</span><span class="label">Importing a project</span></button>
+    <button class="toc-item" data-slide="15"><span class="num">16</span><span class="label">You're done</span></button>
+
+    <div class="progress-block">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-text">1 / 16</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 6.25%"></div>
+      </div>
+    </div>
+
+    <a class="cd-sidebar-link" href="https://coherencedaddy.com" target="_blank" rel="noopener">
+      <img class="cd-monogram" src="cd-face-coral.png" alt="Coherence Daddy" />
+      <span class="cd-sidebar-text">
+        <span class="cd-sidebar-label">Brought to you by</span>
+        <span class="cd-sidebar-name">coherencedaddy.com</span>
+      </span>
+    </a>
+
+    <div class="ad-slot">
+      <div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-1882924299982046"
+           data-ad-slot="6522431533"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+
+    <!-- 01 · Cover -->
+    <section class="slide active" data-slide="0">
+      <div class="slide-inner center cover">
+        <div class="cover-tag">Stop renting your memory</div>
+        <h1>Claude forgets you. <em>Your notes don't.</em></h1>
+        <p class="lede">
+          Stop paying a subscription to teach the same model the same things every week.
+          Move your memory into a vault you own — local, searchable, yours.
+          Ask Claude in plain English; it finds what you wrote and answers from it.
+        </p>
+        <div class="cover-meta">
+          <span><span class="dot"></span> 16 slides · ~6 min read</span>
+          <span><span class="dot" style="background: var(--blue);"></span> Claude Desktop + Ollama + Obsidian</span>
+          <span><span class="dot" style="background: var(--success);"></span> macOS · Windows · Linux</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · What this gets you -->
+    <section class="slide" data-slide="1">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">What you get</div>
+        <h2>Three pieces, one workflow.</h2>
+        <p class="lede">Each piece does one thing. They wire together with MCP — Claude's plugin protocol — so Claude Desktop can read your notes and run local models without any of it leaving your machine.</p>
+
+        <div class="two-col">
+          <div>
+            <h3 style="color: var(--accent);">Obsidian</h3>
+            <p style="color: rgba(242,241,237,0.78);">Your notes. Markdown files in a folder you own. Add color-coded folders and a clean theme via community plugins.</p>
+          </div>
+          <div>
+            <h3 style="color: var(--blue);">Claude Desktop</h3>
+            <p style="color: rgba(242,241,237,0.78);">The brain interface. Talks to your vault through MCP. Asks the smart questions; you read the smart answers.</p>
+          </div>
+          <div>
+            <h3 style="color: var(--purple);">Ollama</h3>
+            <p style="color: rgba(242,241,237,0.78);">Local models. Embeds your notes into a vector database so Claude can find them by meaning, not keywords.</p>
+          </div>
+          <div>
+            <h3 style="color: var(--success);">The vault</h3>
+            <p style="color: rgba(242,241,237,0.78);">A dialed-in starter folder with `🏠 Welcome`, `Tools/`, `Projects/`, and the conventions Claude reads.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Pick your path -->
+    <section class="slide" data-slide="2">
+      <div class="slide-inner center">
+        <div class="slide-eyebrow" style="display: block; text-align: center; margin: 0 auto 18px;">Two ways in</div>
+        <h2 style="text-align: center; margin: 0 auto 14px; max-width: none;">One-click installer, or do it yourself.</h2>
+        <p class="lede" style="margin: 0 auto 32px; text-align: center;">Both end at the same place. Pick the one that matches how you like to learn.</p>
+
+        <div class="path-grid">
+          <button class="path-card recommended" id="path-a-btn">
+            <div class="badge"><span class="dot"></span><span>Recommended · ~5 min</span></div>
+            <div class="title">One-click installer</div>
+            <div class="desc">Download a single file, double-click, walk away. Brews the dependencies, pulls the models, copies the vault, wires MCP.</div>
+            <div class="meta"><span>Path A &rsaquo;</span><span>Slides 4 – 7</span></div>
+          </button>
+          <button class="path-card" id="path-b-btn">
+            <div class="badge muted"><span class="dot"></span><span>Hands-on · ~25 min</span></div>
+            <div class="title">Manual setup</div>
+            <div class="desc">Install each piece yourself, see exactly what changes on your system, edit configs by hand. Best if you already have some of these tools.</div>
+            <div class="meta"><span>Path B &rsaquo;</span><span>Slides 8 – 13</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Pick OS -->
+    <section class="slide" data-slide="3">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path A · Step 01</div>
+        <h2>Pick your platform.</h2>
+        <p class="lede">The installer ships as one file per OS. Click your platform — the next slide will show the right download.</p>
+
+        <div class="os-grid">
+          <button class="os-card selected" data-pick="macos">
+            <div class="os-name">Apple</div>
+            <div class="os-title">macOS</div>
+            <p style="color: rgba(242,241,237,0.78); font-size: 0.95rem;">Intel or Apple Silicon. Uses Homebrew under the hood.</p>
+            <div class="os-file">install.command</div>
+          </button>
+          <button class="os-card" data-pick="windows">
+            <div class="os-name">Microsoft</div>
+            <div class="os-title">Windows</div>
+            <p style="color: rgba(242,241,237,0.78); font-size: 0.95rem;">Win 10 1709+ or Win 11. Uses winget under the hood.</p>
+            <div class="os-file">install.bat</div>
+          </button>
+          <button class="os-card" data-pick="linux">
+            <div class="os-name">Open</div>
+            <div class="os-title">Linux</div>
+            <p style="color: rgba(242,241,237,0.78); font-size: 0.95rem;">Auto-detects apt / dnf / pacman; flatpak or snap for Obsidian.</p>
+            <div class="os-file">install.sh</div>
+          </button>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title warn">Linux note</div>
+          Claude Desktop has no official Linux build yet. The Linux installer still wires everything for <strong>Claude Code</strong> (CLI), which reads the same MCP config.
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Download + double-click -->
+    <section class="slide" data-slide="4">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path A · Step 02</div>
+        <h2>Download. Double-click.</h2>
+
+        <p class="lede" style="margin-bottom: 18px;">Grab the installer file from the <a href="https://github.com/Coherence-Daddy/use-ollama-to-enhance-claude" target="_blank">GitHub repo</a>. It expects to live next to the <code>vault-template/</code> folder.</p>
+
+        <div class="os-only macos">
+          <div class="code-label">macOS</div>
+          <pre>curl -L -O https://raw.githubusercontent.com/Coherence-Daddy/use-ollama-to-enhance-claude/main/install.command
+chmod +x install.command
+open install.command</pre>
+          <div class="callout warn">
+            <div class="callout-title warn">Gatekeeper</div>
+            First run: <strong>right-click</strong> the file → <strong>Open</strong> → confirm in the dialog. After that, double-click works.
+          </div>
+        </div>
+
+        <div class="os-only windows">
+          <div class="code-label">Windows · PowerShell</div>
+          <pre>Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Coherence-Daddy/use-ollama-to-enhance-claude/main/install.bat" -OutFile install.bat
+.\install.bat</pre>
+          <div class="callout info">
+            <div class="callout-title info">Heads up</div>
+            <code>install.bat</code> is a tiny launcher; the work happens in <code>install.ps1</code> (also in the repo).
+          </div>
+        </div>
+
+        <div class="os-only linux">
+          <div class="code-label">Linux</div>
+          <pre>curl -L -O https://raw.githubusercontent.com/Coherence-Daddy/use-ollama-to-enhance-claude/main/install.sh
+chmod +x install.sh
+./install.sh</pre>
+        </div>
+
+        <p style="color: var(--muted); margin-top: 14px;">A terminal window will open with a coral banner and step-by-step progress. Total time: 3–8 minutes (most of it pulling the local models).</p>
+
+        <div class="mock mock-term">
+          <div class="mock-term-chrome">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-title">Terminal — install.command</span>
+          </div>
+          <div class="mock-term-body"><span class="coral">━━━ Step 1 · Checking dependencies ━━━</span>
+  <span class="ok">✓</span> Homebrew is installed
+  <span class="ok">✓</span> Claude Desktop is installed
+  <span class="ok">✓</span> Obsidian is installed
+  <span class="ok">✓</span> Ollama is installed
+
+<span class="coral">━━━ Step 2 · Starting Ollama and pulling models ━━━</span>
+  <span class="ok">✓</span> Ollama is running
+  <span class="blue">→</span> Pulling model 'llama3.1' (this can take a few minutes)…
+  <span class="ok">✓</span> Model 'nomic-embed-text' already pulled
+
+<span class="coral">━━━ Step 3 · Creating your vault ━━━</span>
+<span class="coral">?</span> Where should your Brain vault live? <span class="out-dim">[~/Documents/Obsidian Vault/Brain]</span>
+  <span class="ok">✓</span> Vault created at /Users/you/Documents/Obsidian Vault/Brain</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · What the installer does -->
+    <section class="slide" data-slide="5">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path A · Step 03</div>
+        <h2>What the installer does (so you trust it).</h2>
+
+        <ol class="steps">
+          <li>
+            <strong>Checks dependencies.</strong>
+            <span>Installs Homebrew (mac) / uses winget (Windows) / detects apt-dnf-pacman (Linux). Adds Claude Desktop, Obsidian, and Ollama if missing.</span>
+          </li>
+          <li>
+            <strong>Pulls local models.</strong>
+            <span><code>llama3.1</code> for chat, <code>nomic-embed-text</code> for embeddings. ~5 GB combined; cached after this.</span>
+          </li>
+          <li>
+            <strong>Asks where to put the vault.</strong>
+            <span>Defaults to <code>~/Documents/Obsidian Vault/Brain/</code>. Confirms before overwriting.</span>
+          </li>
+          <li>
+            <strong>Copies the vault template.</strong>
+            <span><code>🏠 Welcome.md</code>, <code>Tools/</code>, <code>Projects/</code>, <code>_Claude_Ollama_Human/</code>, plus pre-configured plugins and the coral-dark CSS snippet.</span>
+          </li>
+          <li>
+            <strong>Wires Claude Desktop.</strong>
+            <span>Writes <code>claude_desktop_config.json</code> with the MCP filesystem server pointed at your vault. Backs up any existing config first.</span>
+          </li>
+          <li>
+            <strong>Opens Obsidian and Claude Desktop.</strong>
+            <span>Both apps launch on the new vault. Done.</span>
+          </li>
+        </ol>
+
+        <div class="callout success">
+          <div class="callout-title success">Safe to re-run</div>
+          The installer is idempotent. Re-running asks before overwriting the vault and always backs up your Claude config.
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · First open -->
+    <section class="slide" data-slide="6">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path A · Step 04</div>
+        <h2>First open: try it in 30 seconds.</h2>
+
+        <ol class="steps">
+          <li><strong>Obsidian opens on your new vault.</strong><span>You'll land on <code>🏠 Welcome</code>.</span></li>
+          <li><strong>Click into <code>Tools/🔍 Ask Brain</code>.</strong><span>Follow the one-line instruction at the top.</span></li>
+          <li><strong>Switch to Claude Desktop.</strong><span>Ask: <em>"What's in my Brain vault?"</em></span></li>
+          <li><strong>Watch Claude list your folders and files.</strong><span>If it does, MCP is wired correctly. You're done with Path A — skip to slide 14.</span></li>
+        </ol>
+
+        <div class="callout">
+          <div class="callout-title accent">If Claude says it can't see the vault</div>
+          Quit Claude Desktop fully (<kbd>Cmd+Q</kbd> / <kbd>Ctrl+Q</kbd>), then reopen. MCP servers only load on cold start.
+        </div>
+
+        <div class="mock">
+          <div class="mock-chrome">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-title">Obsidian — Brain</span>
+          </div>
+          <div class="mock-obsidian-body">
+            <div class="mock-explorer">
+              <div class="row active">🏠 Welcome.md</div>
+              <div class="row dot coral">📁 Projects</div>
+              <div class="row muted" style="padding-left:18px;">Ollama Engine</div>
+              <div class="row muted" style="padding-left:18px;">Sample Project</div>
+              <div class="row dot blue">📁 Tools</div>
+              <div class="row muted" style="padding-left:18px;">🔍 Ask Brain.md</div>
+              <div class="row muted" style="padding-left:18px;">📂 Import Project.md</div>
+              <div class="row muted" style="padding-left:18px;">📥 Intake Project.md</div>
+              <div class="row muted" style="padding-left:18px;">🔄 Sync Brain.md</div>
+              <div class="row dot purple">📁 _Claude_Ollama_Human</div>
+            </div>
+            <div class="mock-doc">
+              <h4>Welcome</h4>
+              <p><strong>This vault gives Obsidian a memory and lets Claude search it for you in plain English.</strong></p>
+              <p>Write notes the way you always have. Ask Claude later — it actually finds the right ones and answers from them.</p>
+              <p style="color: var(--muted); font-size: 0.82rem; margin-top: 14px;">→ Open <code style="background: rgba(255,107,74,0.1); color: var(--accent); padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.85em;">Tools/🔍 Ask Brain</code> to try it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · Install three apps (manual) -->
+    <section class="slide" data-slide="7">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 01</div>
+        <h2>Install three apps.</h2>
+        <p class="lede">If you already have one or two of these, skip those.</p>
+
+        <div class="two-col">
+          <div>
+            <h3>Claude Desktop</h3>
+            <p style="color: rgba(242,241,237,0.78);">Native client that supports MCP servers.</p>
+            <p><a href="https://claude.ai/download" target="_blank">claude.ai/download</a></p>
+          </div>
+          <div>
+            <h3>Obsidian</h3>
+            <p style="color: rgba(242,241,237,0.78);">Your notes editor. Free for personal use.</p>
+            <p><a href="https://obsidian.md/download" target="_blank">obsidian.md/download</a></p>
+          </div>
+          <div>
+            <h3>Ollama</h3>
+            <p style="color: rgba(242,241,237,0.78);">Runs local models. Tiny installer.</p>
+            <p><a href="https://ollama.com" target="_blank">ollama.com</a></p>
+          </div>
+          <div>
+            <h3>Optional · Claude Code</h3>
+            <p style="color: rgba(242,241,237,0.78);">CLI that reads the same MCP config — useful if you want terminal access too.</p>
+            <pre style="font-size: 0.78rem;">npm i -g @anthropic-ai/claude-code</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · Pull models -->
+    <section class="slide" data-slide="8">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 02</div>
+        <h2>Pull two local models.</h2>
+        <p class="lede">One for chat, one for turning your notes into vectors. Both download once and cache forever.</p>
+
+        <div class="code-label">terminal</div>
+        <pre>ollama pull llama3.1            # chat / reasoning
+ollama pull nomic-embed-text    # embeddings</pre>
+
+        <div class="callout info">
+          <div class="callout-title info">Sizes</div>
+          <code>llama3.1</code> ≈ 4.7 GB · <code>nomic-embed-text</code> ≈ 274 MB. Plan for ~5 GB and a few minutes on a fast connection.
+        </div>
+
+        <p style="color: var(--muted); margin-top: 14px;">Verify they're loaded:</p>
+
+        <div class="mock mock-term">
+          <div class="mock-term-chrome">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-title">Terminal — ollama</span>
+          </div>
+          <div class="mock-term-body"><span class="prompt">$</span>ollama list
+<span class="out-dim">NAME                       SIZE      MODIFIED</span>
+llama3.1:latest            <span class="blue">4.7 GB</span>    2 minutes ago
+nomic-embed-text:latest    <span class="blue">274 MB</span>    2 minutes ago
+
+<span class="prompt">$</span>curl -s localhost:11434/api/tags <span class="out-dim">| jq '.models[].name'</span>
+<span class="ok">"llama3.1:latest"</span>
+<span class="ok">"nomic-embed-text:latest"</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · Create vault -->
+    <section class="slide" data-slide="9">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 03</div>
+        <h2>Create the vault structure.</h2>
+        <p class="lede">A clean starter shape that scales. Every folder has one job.</p>
+
+        <div class="vault-tree">
+<span class="folder">📁 Brain/</span>
+   🏠 Welcome.md            <span class="meta"># start here</span>
+   <span class="folder">📁 Projects/</span>           <span class="meta"># one folder per project (the brain holds the *map*, not the code)</span>
+   <span class="folder">📁 Tools/</span>              <span class="meta"># actions Claude can take</span>
+      <span class="tool">🔍 Ask Brain.md</span>
+      <span class="tool">📂 Import Project.md</span>
+      <span class="tool">📥 Intake Project.md</span>
+      <span class="tool">🔄 Sync Brain.md</span>
+      <span class="tool">📋 Open Dashboard.md</span>
+      <span class="tool">🤖 Models.md</span>
+   <span class="folder">📁 _Claude_Ollama_Human/</span>  <span class="meta"># conventions Claude reads (sinks to bottom of file list)</span>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title accent">Shortcut</div>
+          The repo includes a <code>vault-template/</code> directory with this exact shape pre-built. Copy it to <code>~/Documents/Obsidian Vault/Brain/</code> and open it as a vault.
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · Install plugins -->
+    <section class="slide" data-slide="10">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 04</div>
+        <h2>Install community plugins.</h2>
+        <p class="lede">Settings → Community plugins → Browse. Search and install each:</p>
+
+        <div class="plugin-grid">
+          <div class="plugin-card"><div class="name">File Color</div><div class="desc">Right-click a folder → set a color. Coral / blue / purple at a glance.</div></div>
+          <div class="plugin-card"><div class="name">Iconize</div><div class="desc">Per-folder icons from Lucide. Reads better than emoji prefixes.</div></div>
+          <div class="plugin-card"><div class="name">Iconic</div><div class="desc">Modern icon system; pairs with Iconize for full coverage.</div></div>
+          <div class="plugin-card"><div class="name">Hider</div><div class="desc">Hides UI chrome you don't need (status bar, scrollbars).</div></div>
+          <div class="plugin-card"><div class="name">Style Settings</div><div class="desc">Exposes CSS knobs for themes and the coral-dark snippet.</div></div>
+          <div class="plugin-card"><div class="name">Minimal Theme</div><div class="desc">Clean lightweight base. Settings → Appearance → Themes.</div></div>
+          <div class="plugin-card"><div class="name">Dataview</div><div class="desc">Live tables of recent notes on the Welcome page.</div></div>
+          <div class="plugin-card"><div class="name">Excalidraw</div><div class="desc">Whiteboard sketches alongside Mermaid diagrams.</div></div>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title warn">Quit Obsidian fully before editing plugin configs</div>
+          If Obsidian is running and you edit <code>.obsidian/plugins/*/data.json</code> by hand, it'll overwrite your changes on close. Cmd-Q first.
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · Wire MCP -->
+    <section class="slide" data-slide="11">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 05</div>
+        <h2>Wire Claude Desktop to your vault.</h2>
+        <p class="lede">Edit <code>claude_desktop_config.json</code> — Claude looks for it in a per-OS location.</p>
+
+        <div class="os-only macos">
+          <div class="code-label">macOS path</div>
+          <pre>~/Library/Application Support/Claude/claude_desktop_config.json</pre>
+        </div>
+        <div class="os-only windows">
+          <div class="code-label">Windows path</div>
+          <pre>%APPDATA%\Claude\claude_desktop_config.json</pre>
+        </div>
+        <div class="os-only linux">
+          <div class="code-label">Linux path</div>
+          <pre>~/.config/Claude/claude_desktop_config.json</pre>
+        </div>
+
+        <div class="code-label">contents</div>
+        <pre>{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/absolute/path/to/your/Brain"
+      ]
+    }
+  }
+}</pre>
+
+        <div class="callout">
+          <div class="callout-title accent">One MCP server, two superpowers</div>
+          The <code>filesystem</code> server lets Claude read AND write inside the vault path you give it. Ollama is reached via its local HTTP API at <code>localhost:11434</code> — no MCP entry needed unless you want Claude to call models directly.
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 · Restart + verify · with Claude chat mock -->
+    <section class="slide" data-slide="12">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Path B · Step 06</div>
+        <h2>Restart and verify.</h2>
+
+        <ol class="steps">
+          <li><strong>Quit Claude Desktop fully.</strong><span><kbd>Cmd+Q</kbd> on mac, <kbd>Alt+F4</kbd> on Windows. MCP servers only load at cold start.</span></li>
+          <li><strong>Reopen Claude Desktop.</strong><span>Watch the bottom-right for an MCP indicator (a small plug icon when servers connect).</span></li>
+          <li><strong>Ask: "What's in my Brain vault?"</strong><span>Claude should list the top-level folders.</span></li>
+          <li><strong>Ask: "Read 🏠 Welcome.md and summarize it."</strong><span>If you get a real summary, MCP filesystem is wired.</span></li>
+        </ol>
+
+        <div class="callout danger">
+          <div class="callout-title danger">If Claude can't see anything</div>
+          Most common cause: invalid JSON in <code>claude_desktop_config.json</code>. Paste it into <a href="https://jsonlint.com" target="_blank">jsonlint.com</a> to catch a stray comma. Also check the path is absolute and exists.
+        </div>
+
+        <div class="mock">
+          <div class="mock-chrome">
+            <div class="mock-dots"><span></span><span></span><span></span></div>
+            <span class="mock-title">Claude Desktop — connected to Brain</span>
+          </div>
+          <div class="mock-chat">
+            <div class="turn">
+              <div class="who you">You</div>
+              <div class="msg">What's in my Brain vault?</div>
+            </div>
+            <div class="turn">
+              <div class="who claude">Claude</div>
+              <div class="msg">Your vault has three top-level areas:<br>
+                · <code>Projects/</code> — your active projects (3 folders)<br>
+                · <code>Tools/</code> — the action notes I can run (Ask, Import, Intake, Sync, Dashboard, Models)<br>
+                · <code>_Claude_Ollama_Human/</code> — the conventions I read to behave consistently<br>
+                There's also a <code>🏠 Welcome.md</code> at the root that points new users to Ask Brain. <span class="cite">filesystem</span></div>
+            </div>
+            <div class="turn">
+              <div class="who you">You</div>
+              <div class="msg">Read 🏠 Welcome.md and summarize it.</div>
+            </div>
+            <div class="turn">
+              <div class="who claude">Claude</div>
+              <div class="msg">It's a single-page intro: <em>"This vault gives Obsidian a memory and lets Claude search it for you in plain English."</em> It lists three prerequisites, gives a 30-second "try it now" path through Ask Brain, and explains what the vault is <strong>not</strong> — not a code store, not cloud-based. Under the hood it shows the MCP wiring between Claude, Ollama, and Qdrant. <span class="cite">🏠 Welcome.md</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 · Daily loop -->
+    <section class="slide" data-slide="13">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Use it</div>
+        <h2>The daily loop.</h2>
+        <p class="lede">Don't change how you write notes. The brain works better the more you use Obsidian normally.</p>
+
+        <ol class="steps">
+          <li><strong>Capture.</strong><span>New note in Obsidian. Frontmatter is optional. Don't pre-organize.</span></li>
+          <li><strong>Sync.</strong><span>Run <code>/sync</code> from Tools (or let it auto-run periodically). This re-embeds new notes into the local Qdrant vector store.</span></li>
+          <li><strong>Ask.</strong><span>Open Claude Desktop. Ask in plain English. <em>"What did I figure out about the auth migration?"</em> Claude searches by meaning, not keywords.</span></li>
+          <li><strong>Refine.</strong><span>Claude's answer cites the notes it pulled from. Click through, edit, re-sync.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 15 · Importing a project -->
+    <section class="slide" data-slide="14">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Use it</div>
+        <h2>Importing a project: source stays where it lives.</h2>
+        <p class="lede">When you import a repo, the brain reads it and writes a <em>summary</em>. Code never moves into Obsidian.</p>
+
+        <div class="two-col">
+          <div>
+            <h3 style="color: var(--accent);">What gets written</h3>
+            <ul>
+              <li><code>Projects/&lt;name&gt;/README.md</code> — purpose, owners, status</li>
+              <li><code>.brain.yml</code> — paths, services, models</li>
+              <li><code>architecture.mmd.md</code> — Mermaid map</li>
+              <li><code>decisions.md</code> — running log</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="color: var(--blue);">What never gets written</h3>
+            <ul>
+              <li>Source code</li>
+              <li>Build artifacts, <code>node_modules</code></li>
+              <li>Secrets, <code>.env</code></li>
+              <li>Large binaries</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout success">
+          <div class="callout-title success">Why this matters</div>
+          The vault stays small and searchable. Qdrant embeds the meaningful parts. When Claude needs deeper code detail, the <code>source_path</code> in <code>.brain.yml</code> tells it where to read from.
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 · Done -->
+    <section class="slide" data-slide="15">
+      <div class="slide-inner center cover">
+        <div class="cover-tag">All set</div>
+        <h1>Your brain is <em>live</em>.</h1>
+        <p class="lede">
+          Write whatever. Ask Claude later. Watch it find things you forgot you wrote.
+          Everything stays on your machine.
+        </p>
+        <div class="cover-meta">
+          <span><span class="dot"></span> Repo: <a href="https://github.com/Coherence-Daddy/use-ollama-to-enhance-claude" target="_blank">github.com/Coherence-Daddy/use-ollama-to-enhance-claude</a></span>
+          <span><span class="dot" style="background: var(--blue);"></span> coherencedaddy.com</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Floating nav controls · bottom-left -->
+<div class="nav-controls">
+  <button class="nav-btn" id="prev-btn" aria-label="Previous slide">‹</button>
+  <span class="slide-counter">
+    <span id="curr-num">01</span>
+    <span class="sep">/</span>
+    <span id="total-num">16</span>
+  </span>
+  <button class="nav-btn" id="next-btn" aria-label="Next slide">›</button>
+</div>
+
+<!-- Social icons · top-right -->
+<nav class="social-icons" aria-label="Coherence Daddy social links">
+  <a href="https://x.com/coherencedaddy" target="_blank" rel="noopener" title="Follow on X" aria-label="X (Twitter)">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </svg>
+  </a>
+  <a href="https://discord.gg/TtaK7WTP5" target="_blank" rel="noopener" title="Join the Discord" aria-label="Discord">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/>
+    </svg>
+  </a>
+  <a href="https://github.com/Coherence-Daddy" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- Brutalist stamp · bottom-right of every slide -->
+<a class="cd-stamp" href="https://coherencedaddy.com" target="_blank" rel="noopener" title="Coherence Daddy">
+  <svg viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg" aria-label="Coherence Daddy">
+    <rect x="4" y="4" width="412" height="152" fill="none" stroke="#F2F1ED" stroke-width="3"/>
+    <text x="210" y="58" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-weight="500" font-size="14" letter-spacing="4" fill="#FF6B4A">508(c)(1)(A)</text>
+    <text x="210" y="100" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="36" letter-spacing="-1.5" fill="#F2F1ED">Coherence Daddy</text>
+    <text x="210" y="132" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-weight="500" font-size="11" letter-spacing="4" fill="#F2F1ED" opacity="0.65">FAITH-DRIVEN TECHNOLOGY</text>
+  </svg>
+</a>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const tocItems = document.querySelectorAll('.toc-item');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const currNum = document.getElementById('curr-num');
+  const totalNum = document.getElementById('total-num');
+  const progressFill = document.getElementById('progress-fill');
+  const progressText = document.getElementById('progress-text');
+  const total = slides.length;
+  let current = 0;
+  totalNum.textContent = String(total).padStart(2, '0');
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total) return;
+    slides[current].classList.remove('active');
+    tocItems[current]?.classList.remove('active');
+    current = idx;
+    slides[current].classList.add('active');
+    tocItems[current]?.classList.add('active');
+    slides[current].scrollTop = 0;
+    tocItems[current]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    currNum.textContent = String(current + 1).padStart(2, '0');
+    const pct = ((current + 1) / total) * 100;
+    progressFill.style.width = pct + '%';
+    progressText.textContent = `${current + 1} / ${total}`;
+    prevBtn.disabled = (current === 0);
+    nextBtn.disabled = (current === total - 1);
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    document.body.dataset.currentSlide = String(current);
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  tocItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.slide, 10);
+      goTo(idx);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(total - 1);
+  });
+
+  goTo(0);
+  const m = location.hash.match(/^#slide-(\d+)$/);
+  if (m) {
+    const n = parseInt(m[1], 10) - 1;
+    if (n >= 0 && n < total) goTo(n);
+  }
+
+  // Path picker buttons (slide 3)
+  document.getElementById('path-a-btn')?.addEventListener('click', () => goTo(3));
+  document.getElementById('path-b-btn')?.addEventListener('click', () => goTo(7));
+
+  // OS picker
+  const OS_LABELS = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
+  const osCards = document.querySelectorAll('.os-card');
+  const osPill = document.getElementById('os-pill');
+  const osPillName = document.getElementById('os-pill-name');
+
+  function setOS(os) {
+    if (!OS_LABELS[os]) return;
+    document.body.dataset.os = os;
+    try { localStorage.setItem('obsidian-brain-os', os); } catch (e) {}
+    osCards.forEach(c => c.classList.toggle('selected', c.dataset.pick === os));
+    if (osPillName) osPillName.textContent = OS_LABELS[os];
+  }
+  osCards.forEach(c => c.addEventListener('click', () => setOS(c.dataset.pick)));
+  if (osPill) osPill.addEventListener('click', () => goTo(3));
+
+  let savedOS = null;
+  try { savedOS = localStorage.getItem('obsidian-brain-os'); } catch (e) {}
+  setOS(savedOS && OS_LABELS[savedOS] ? savedOS : 'macos');
+
+  // AdSense — push the sidebar slot once the script loads
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+</script>
+
+</body>
+</html>

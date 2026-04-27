@@ -1,0 +1,48 @@
+{
+  "cascadeColors": false,
+  "colorBackground": false,
+  "palette": [
+    {
+      "id": "coral",
+      "value": "#FF6B4A"
+    },
+    {
+      "id": "blue",
+      "value": "#5B9DF9"
+    },
+    {
+      "id": "purple",
+      "value": "#A37BF9"
+    },
+    {
+      "id": "green",
+      "value": "#4A9D7C"
+    },
+    {
+      "id": "warn",
+      "value": "#D29922"
+    },
+    {
+      "id": "danger",
+      "value": "#D94343"
+    },
+    {
+      "id": "muted",
+      "value": "#A1A1A6"
+    }
+  ],
+  "fileColors": [
+    {
+      "path": "_Claude_Ollama_Human",
+      "color": "muted"
+    },
+    {
+      "path": "Projects",
+      "color": "blue"
+    },
+    {
+      "path": "Tools",
+      "color": "coral"
+    }
+  ]
+}
