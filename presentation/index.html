@@ -584,12 +584,16 @@
     <div class="toc-section">Use it</div>
     <button class="toc-item" data-slide="13"><span class="num">14</span><span class="label">Daily loop</span></button>
     <button class="toc-item" data-slide="14"><span class="num">15</span><span class="label">Importing a project</span></button>
-    <button class="toc-item" data-slide="15"><span class="num">16</span><span class="label">You're done</span></button>
+
+    <div class="toc-section">Power-user upgrade</div>
+    <button class="toc-item" data-slide="15"><span class="num">16</span><span class="label">Lite vs. Full</span></button>
+    <button class="toc-item" data-slide="16"><span class="num">17</span><span class="label">What Full adds</span></button>
+    <button class="toc-item" data-slide="17"><span class="num">18</span><span class="label">You're done</span></button>
 
     <div class="progress-block">
       <div class="progress-label">
         <span>Progress</span>
-        <span id="progress-text">1 / 16</span>
+        <span id="progress-text">1 / 18</span>
       </div>
       <div class="progress-bar">
         <div class="progress-fill" id="progress-fill" style="width: 6.25%"></div>
@@ -1133,6 +1137,68 @@ nomic-embed-text:latest    <span class="blue">274 MB</span>    2 minutes ago
 
     <!-- 16 · Done -->
     <section class="slide" data-slide="15">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Power-user · Step 01</div>
+        <h2>Lite vs. Full — pick how deep you want to go.</h2>
+        <p class="lede">
+          Steps 1–14 give you the <strong>Lite</strong> brain: Claude Desktop reads your vault as plain files. Good for most people. If you want a <em>real</em> semantic brain — searches by meaning, callable from Claude Code with one keystroke, with one-click sidebar buttons in Obsidian — say "yes" at Step 5 of the installer.
+        </p>
+        <table style="width:100%; border-collapse: collapse; margin-top: 24px; font-size: 0.95rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <th style="text-align:left; padding: 10px 12px; width: 30%;"></th>
+              <th style="text-align:left; padding: 10px 12px;">Lite</th>
+              <th style="text-align:left; padding: 10px 12px;">Full</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Search</td>
+              <td style="padding: 10px 12px;">Filename + content (filesystem MCP)</td>
+              <td style="padding: 10px 12px;">Semantic — BGE-M3 + Qdrant vector DB</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Ergonomics</td>
+              <td style="padding: 10px 12px;">Type into Claude Desktop</td>
+              <td style="padding: 10px 12px;">8 sidebar buttons + 7 slash commands + auto-recall MCP</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--line);">
+              <td style="padding: 10px 12px; color: var(--muted);">Extra deps</td>
+              <td style="padding: 10px 12px;">None</td>
+              <td style="padding: 10px 12px;">Docker + Python venv (installer handles it)</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 12px; color: var(--muted);">Time to add later</td>
+              <td style="padding: 10px 12px;">—</td>
+              <td style="padding: 10px 12px;">Re-run the installer; pick "yes" at Step 5</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="16">
+      <div class="slide-inner">
+        <div class="slide-eyebrow">Power-user · Step 02</div>
+        <h2>What Full adds — eight buttons, seven commands, one MCP.</h2>
+        <p class="lede">
+          The Full installer drops a <code>~/local-brain/</code> folder containing every piece of the system. None of it leaves your machine.
+        </p>
+        <ul style="margin-top: 18px; line-height: 1.8;">
+          <li><strong>📋 Open Dashboard</strong> · <strong>🔍 Ask Brain</strong> · <strong>🔄 Sync Brain</strong> — the everyday loop.</li>
+          <li><strong>📥 Intake</strong> · <strong>📂 Import</strong> — start a new project, or teach the brain about an existing folder. Both ask which vault to write into.</li>
+          <li><strong>🤖 Models</strong> — toggle between Anthropic (Claude) and Ollama for the engine the buttons use.</li>
+          <li><strong>📐 View Mermaid</strong> · <strong>🎨 View Excalidraw</strong> — open any project's <code>infrastructure.md</code> as a clean schematic, or convert it to a hand-editable Excalidraw canvas.</li>
+          <li><strong>Slash commands</strong> — <code>/ask</code>, <code>/sync</code>, <code>/intake</code>, <code>/import</code>, <code>/dashboard</code>, <code>/status</code>, <code>/diagram</code> drop into <code>~/.claude/commands/</code> automatically.</li>
+          <li><strong>FastMCP server</strong> — <code>local-brain</code> registers with Claude Code so any session can call <code>brain_search</code>, <code>brain_status</code>, <code>brain_list_projects</code> on its own. Claude reaches for the brain when it would help; you don't have to ask.</li>
+        </ul>
+        <p style="margin-top: 18px;">
+          Plain-English flowcharts of every button live at <a href="https://github.com/Coherence-Daddy/give-obsidian-a-memory/tree/main/walkthroughs" target="_blank"><code>walkthroughs/index.html</code></a> in the repo.
+        </p>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="17">
       <div class="slide-inner center cover">
         <div class="cover-tag">All set</div>
         <h1>Your brain is <em>live</em>.</h1>
@@ -1141,7 +1207,7 @@ nomic-embed-text:latest    <span class="blue">274 MB</span>    2 minutes ago
           Everything stays on your machine.
         </p>
         <div class="cover-meta">
-          <span><span class="dot"></span> Repo: <a href="https://github.com/Coherence-Daddy/use-ollama-to-enhance-claude" target="_blank">github.com/Coherence-Daddy/use-ollama-to-enhance-claude</a></span>
+          <span><span class="dot"></span> Repo: <a href="https://github.com/Coherence-Daddy/give-obsidian-a-memory" target="_blank">github.com/Coherence-Daddy/give-obsidian-a-memory</a></span>
           <span><span class="dot" style="background: var(--blue);"></span> coherencedaddy.com</span>
         </div>
       </div>
@@ -1156,7 +1222,7 @@ nomic-embed-text:latest    <span class="blue">274 MB</span>    2 minutes ago
   <span class="slide-counter">
     <span id="curr-num">01</span>
     <span class="sep">/</span>
-    <span id="total-num">16</span>
+    <span id="total-num">18</span>
   </span>
   <button class="nav-btn" id="next-btn" aria-label="Next slide">›</button>
 </div>
