@@ -29,9 +29,9 @@
 
   <h2>What happens, step by step</h2>
   <div class="flow">
-    <div class="step"><div class="n">1</div><h3>You click the button</h3><p>A Terminal window opens and the sync starts immediately. No prompts, no choices.</p></div>
+    <div class="step"><div class="n">1</div><h3>You click the button</h3><p>A small dialog asks <strong>which vault</strong> to re-index — <em>projects</em>, <em>personal</em>, or <em>both</em>. Pick whichever you actually changed; no need to sync the other one if you didn't touch it.</p></div>
     <div class="arrow">↓</div>
-    <div class="step"><div class="n">2</div><h3>It scans every vault</h3><p>The brain compares each note's last-modified time against what it already remembers.</p></div>
+    <div class="step"><div class="n">2</div><h3>It scans the chosen vault(s)</h3><p>The brain compares each note's last-modified time against what it already remembers.</p></div>
     <div class="arrow">↓</div>
     <div class="step"><div class="n">3</div><h3>Only changed notes are re-read</h3><p>This is incremental — unchanged notes are skipped so it stays fast.</p></div>
     <div class="arrow">↓</div>
@@ -48,7 +48,11 @@
     <summary>Technical details</summary>
     <div class="body">
       <p><code>sync.command</code> runs two Python entry points back-to-back:</p>
-      <pre>./venv/bin/python3 src/brain_manager.py index-all
+      <pre># If you picked "both":
+./venv/bin/python3 src/brain_manager.py index-all
+# Or for a single vault:
+./venv/bin/python3 src/brain_manager.py index projects   # or personal
+# Then always:
 ./venv/bin/python3 src/brain_manager.py dashboard</pre>
       <ul>
         <li><strong>index-all</strong> walks each registered vault, hashes file mtimes against the last-known state, chunks new/changed Markdown, generates embeddings, and upserts into Qdrant collections (one per project).</li>
